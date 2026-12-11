@@ -15,7 +15,7 @@ this is exactly that engine, so it ships as its own file.
 
 * **Two calculators on one page**, ranged and melee, each self-contained.
 * **Every input is a dropdown of legal values** — Strength 1–10, AP 0 to −6, and so on.
-* **Profile pickers** load the Trading Post weapons (p154–157) and a fighter profile
+* **Profile pickers** load the Trading Post weapons (p154–161) and a fighter profile
   into those dropdowns. Picking one only fills the fields; every field stays editable,
   and the line under the picker shows what was loaded so it can be checked against the book.
 * **Three percentages**, worked out exactly by enumerating the dice. Nothing is rolled
@@ -25,6 +25,9 @@ this is exactly that engine, so it ships as its own file.
 * **Cover is one tap away.** The short/long range save modifier is repeated as a row of
   buttons beside the profile pickers at the top of the Ranged tab, so it can be flipped
   without scrolling down to the Target fields. Either copy drives the other.
+* **Weapon accessories.** A telescopic sight cuts the target's cover bonus by 1 within
+  long range, and a las-projector does the same within short range, as the Trading Post
+  words them. Pick one in the Attacker box; a weapon takes one accessory at most.
 
 It models one attacker, one weapon, one target, one activation. It does not roll dice,
 track a game, or reproduce rules text.
@@ -117,9 +120,15 @@ shot fired.
 ## Assumptions, and one thing worth checking against your book
 
 * **The short/long range save modifier.** The cover table on p76 is transcribed as
-  printed: +1 to the save within the weapon's Short Range, +2 within Long Range. A
-  better save at short range reads oddly, so it is worth a look at the book. The free
-  "other save modifier" dropdown is there if your reading differs.
+  printed: +1 to the save within the weapon's Short Range, +2 within Long Range. The
+  Trading Post backs up its shape: the telescopic sight and las-projector are each
+  worded as cutting "the target's cover save bonus" by 1, one within Long Range and one
+  within Short Range, so there is a cover bonus in each band. That does not confirm the
+  size of each bonus, so the free "other save modifier" dropdown is still there if your
+  reading differs.
+* **Combi-weapons** are listed as two profiles each, both at the combi's one price. The
+  rules also let both profiles fire at the same target at −1 to hit each; that option is
+  not worked out, and the page says so when a combi profile is picked.
 * **Rapid Fire** assumes the maximum X Firepower dice are rolled.
 * **Twin-linked** is not modelled, because rerolling Firepower dice needs a policy for
   when the attacker would choose to.
@@ -135,8 +144,13 @@ shot fired.
   | Brute | 5 | 4 | 4 | 4+ |
 
   Their Weapon Skill, Ballistic Skill, Initiative and Attacks vary by gang and are rounded.
-  The Juve entry has not been checked over. Every field stays editable, so a picker is only
-  ever a starting point.
+  The Juve entry was corrected against the real Prospects on the House lists. The Brute
+  entry matches no real brute: the two in the Gang Additions are both T5 W3, so pick one
+  of those for a real target. Every field stays editable, so a picker is only ever a
+  starting point.
+* **Gang Additions.** The fighters any gang may add — the Ambot and Jotunn brutes, five
+  hangers-on and three pets — are offered as real profiles under their own heading. Their
+  credit costs were not in the source they came from, so they carry none.
 * Weapon variants that differ only by traits with no effect on the odds — the warp round
   versions of the autogun, autopistol and stub gun — are left out of the picker.
 * **Vehicles are not covered.** They are not part of this edition, so there is no vehicle

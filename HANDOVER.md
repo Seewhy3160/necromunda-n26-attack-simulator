@@ -72,9 +72,12 @@ quietly revert them.
 - **Blast scatter: a 1" or 2" scatter counts as a hit**, since the marker still
   covers the target. 10 in 36 of missed Blast shots. This is the user's ruling,
   stated as a disclaimer on the page.
-- The **short/long range save modifier** (p76) is transcribed as printed and
-  still looks wrong — a better save at short range. It is the one open
-  transcription question. Flagged in the README and in the app.
+- The **short/long range save modifier** (p76) is transcribed as printed. The
+  user's N26 Trading Post document backs up its shape: the telescopic sight and
+  las-projector each cut "the target's cover save bonus" by 1, within Long and
+  Short Range respectively, so a cover bonus exists in each band. The size of
+  each bonus (+1 short, +2 long) is still only as transcribed. Both accessories
+  are now an Attacker dropdown on the Ranged tab.
 
 ## Things the price model gets right on purpose
 
@@ -94,6 +97,12 @@ Every one of these was a bug the user caught. They are enforced by tests in
   the right one. A weapon is not dear because it jams; it jams because it is
   strong. Their price cannot be recovered from a list that never sells the same
   weapon with and without them.
+- **The lascannon is scored but held out of the fit.** It is the only Strength
+  10 weapon and the dearest by 50c. Fitted, it alone doubled the Lethality 3
+  rate, pushed Blast and Limited to their zero floor (breaking the covered-area
+  test) and lifted the ranged error from 4.7c to 6.0c. `OUTLIERS` in the data
+  block; `model()` honours an optional `heldOut` flag beside `multiProfile`, so
+  the optimiser's own calls are unaffected.
 - **Where matched pairs exist, trust them over the fit.** Rapid Fire (1) is worth
   about +5c from autogun-vs-lasgun and autopistol-vs-stub-gun, which the
   whole-list fit cannot recover.
@@ -120,6 +129,20 @@ Every one of these was a bug the user caught. They are enforced by tests in
    Seven weapons is too few to act on and the whole-list comparison says the
    market charges flat rates, so it is recorded and not acted on.
 
+5. **The user's N26 documents show vehicles in this edition.** Their Rules
+   Introduction (p40–49) defines a Vehicle type and subtypes, the Gang Additions
+   include the Guild of Coin Ridgehauler, and the sentry gun is "targeted as a
+   Vehicle". That contradicts the "vehicles are not in this edition" ruling
+   above. Raised with the user and not acted on; the ruling stands until they say.
+6. **The Goliath combi-pistol has only its stub gun half.** The gang list data
+   carries one profile for it. The Trading Post's own bolt pistol/plasma pistol
+   gives its plasma half Ammo (6+), Damage (2), Light, Limited, Unstable; the
+   Goliath list needs checking before a plasma half is added.
+7. **The optimiser's findings will drift.** This session added the lascannon,
+   seismic cannon and eight Trading Post combi-weapons, and moved the ranged fit
+   slightly (43 to 44 weapons fitted, ±4.70c to ±4.68c). Re-run its analyse
+   scripts against this `index.html`.
+
 ## Working notes
 
 - The invented fighter archetypes were replaced by ~47 real profiles from the six
@@ -134,6 +157,14 @@ Every one of these was a bug the user caught. They are enforced by tests in
   fail if neither is available.
 - The optimiser needs the simulator checked out as a sibling directory, or
   `NECRO_SIM` pointed at its `index.html`.
+- In December 2026 the user supplied nine N26 documents compiled from NecroRAW.
+  The Trading Post one matched all 63 existing profiles exactly, traits, prices
+  and Trade Points included; the only gaps were the lascannon, the seismic cannon
+  and the combi-weapons, now added. Warp rounds stay out of the picker, as the
+  README already decided. The Weapons & Traits document agrees with the engine.
+  Its Rules Introduction says characteristic checks are "4+ style"; the Wyrd
+  document's 2-and-12 criticals contradict that, so Flash and Graviton keep their
+  roll-under checks.
 - Gang list weapons are **off by default** in the simulator, behind a tick box
   and a per-House dropdown, so the pickers are not swamped.
 - The user reads the numbers carefully and has caught several real errors. When

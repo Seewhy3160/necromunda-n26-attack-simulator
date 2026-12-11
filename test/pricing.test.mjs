@@ -17,6 +17,15 @@ test('the model fits well enough to report', () => {
   assert.ok(M.melee.r2 > 0.9, `melee R2 ${M.melee.r2.toFixed(3)}`);
 });
 
+test('the lascannon is scored but kept out of the fit', () => {
+  const las = M.ranged.residuals.find(r => r.name === 'Lascannon');
+  assert.ok(las, 'the lascannon should still be scored');
+  assert.equal(las.held, true);
+  assert.equal(D.isHeldOut('Lascannon'), true);
+  // The seismic cannon is an ordinary single-profile weapon and is fitted.
+  assert.equal(M.ranged.residuals.find(r => r.name === 'Seismic cannon').held, false);
+});
+
 test('every coefficient says how many weapons carry it', () => {
   for (const m of [M.ranged, M.melee]) {
     for (const c of m.coefficients) {

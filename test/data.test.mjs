@@ -79,6 +79,72 @@ test('every shotgun and grenade launcher ammo type is listed separately', () => 
   assert.equal(shredder.traits.autoHit, true);
 });
 
+test('every Trading Post weapon carries a price and Trade Points', () => {
+  for (const p of D.ranged.concat(D.melee)) {
+    if (p.name === 'Hand weapon') continue;   // every fighter counts as carrying one
+    assert.equal(typeof D.costs[p.name], 'number', `${p.name} has no price`);
+    assert.equal(typeof D.tradePoints[p.name], 'number', `${p.name} has no Trade Points`);
+  }
+});
+
+test('the lascannon and seismic cannon are on the list', () => {
+  const las = find(D.ranged, 'Lascannon');
+  assert.deepEqual([las.sr, las.lr, las.str, las.ap, las.lethality, las.traits.damage, las.traits.heavy],
+                   ['24"', '48"', 10, -3, 3, 2, true]);
+  assert.deepEqual([D.costs.Lascannon, D.tradePoints.Lascannon], [200, 4]);
+
+  const seis = find(D.ranged, 'Seismic cannon');
+  assert.deepEqual([seis.str, seis.ap, seis.lethality, seis.traits.breaching, seis.traits.rapidFire,
+                    seis.traits.heavy], [4, -1, 2, 5, 1, true]);
+  assert.deepEqual([D.costs['Seismic cannon'], D.tradePoints['Seismic cannon']], [65, 2]);
+
+  // Warp rounds differ from the plain guns only by traits with no effect on the
+  // odds, so they stay out of the picker by design (see the README).
+  assert.equal(D.ranged.some(p => /warp round/.test(p.name)), false);
+});
+
+test('every combi-weapon lists both profiles at the one price', () => {
+  const combis = [['Bolt pistol/hand flamer', 70, 2], ['Bolt pistol/needle pistol', 55, 2],
+                  ['Bolt pistol/plasma gun', 110, 3], ['Bolt pistol/plasma pistol', 95, 3],
+                  ['Bolter/flamer', 100, 2], ['Bolter/grenade launcher', 75, 2],
+                  ['Bolter/meltagun', 170, 4], ['Bolter/plasma gun', 115, 3]];
+  for (const [name, creds, tp] of combis) {
+    const halves = D.ranged.filter(p => p.name.indexOf(name + ' - ') === 0);
+    assert.equal(halves.length, 2, `${name} should have two profiles`);
+    for (const h of halves) {
+      assert.match(h.traitText, /\bCombi\b/);
+      assert.equal(D.costs[h.name], creds, `${h.name} price`);
+      assert.equal(D.tradePoints[h.name], tp, `${h.name} Trade Points`);
+      assert.equal(D.isMultiProfile(h.name), true, `${h.name} should be held out of the fit`);
+    }
+    // The bolt half of a combi runs dry on a 4+, not the boltgun's 3+.
+    assert.match(halves[0].traitText, /Ammo \(4\+\)/);
+  }
+  const melta = find(D.ranged, 'Bolter/meltagun - meltagun');
+  assert.deepEqual([melta.str, melta.ap, melta.lethality, melta.traits.damage, melta.traits.unstable],
+                   [8, -4, 3, 3, true]);
+  const plasma = find(D.ranged, 'Bolt pistol/plasma pistol - plasma pistol');
+  assert.match(plasma.traitText, /Limited/);
+  // Pistol halves are Light, so they can be swung in close combat too.
+  find(D.melee, 'Bolt pistol/plasma pistol - bolt pistol');
+});
+
+test('the Gang Additions fighters carry their printed profiles', () => {
+  const by = (name) => D.fighters.find(f => f.name === name);
+  const line = (f) => [f.ws, f.bs, f.S, f.T, f.W, f.I, f.A, f.sv];
+  assert.deepEqual(line(by('Ambot (Brute)')), [3, 5, 5, 5, 3, 2, 2, 4]);
+  assert.deepEqual(line(by('Jotunn Servitor Ogryn (Brute)')), [4, 5, 5, 5, 3, 3, 2, 5]);
+  assert.deepEqual(line(by('Ammo-Jack (Hanger-on)')), [4, 3, 3, 3, 1, 2, 1, 5]);
+  assert.deepEqual(line(by('Millisaur (Pet)')), [4, 5, 3, 3, 2, 3, 2, 5]);
+  const additions = D.fighters.filter(f => f.group === 'Gang additions (any gang)');
+  assert.equal(additions.length, 10);
+  for (const f of additions) {
+    assert.equal(D.fighterGroup(f), 'Gang additions (any gang)');
+    assert.equal(f.cost, undefined, `${f.name} has a cost the source did not give`);
+  }
+  assert.equal(D.fighterGroup(D.fighters.find(f => f.book)), 'From the core rules');
+});
+
 test('the melee list carries pistols, because Light weapons can be swung (p74)', () => {
   find(D.melee, 'Laspistol');
   find(D.melee, 'Plasma pistol');

@@ -87,7 +87,9 @@ Everything buyable, for a list builder.
   fighters: [ { name, gang, credits, ws, bs, S, T, W, I, A, sv, fromBook } … ] }
 ```
 
-`credits: null` means not purchasable — only the notional hand weapon.
+`credits: null` on a weapon means not purchasable — only the notional hand weapon.
+On a fighter it means no price is recorded: the common fighter types and the Gang
+Additions (Ambot, Jotunn, hangers-on and pets) carry none.
 `tradePoints: null` means the Trading Post does not list one, which is the case
 for every gang list weapon, and is exactly the House advantage.
 
@@ -103,7 +105,9 @@ Necromunda.valueOf('Meltagun')
 
 `priceModel()` returns per-model `weaponsFitted`, `meanErrorCredits`,
 `meanErrorIfMultiplier`, `shape`, and the full `coefficients` and `weapons`
-lists. Read `coefficients[].weaponsCarrying` before trusting any one figure: a
+lists. `heldOutOfFit` marks a weapon that is scored but not fitted: every
+multi-profile weapon, and the lascannon, which would otherwise bend the whole
+fit around itself. Read `coefficients[].weaponsCarrying` before trusting any one figure: a
 coefficient resting on one or two weapons describes those weapons, not a market
 rate. `heldAtZero` marks one pinned at its boundary.
 

@@ -557,7 +557,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
 
 <script id="data">
 /* ==========================================================================
-   DATA — Trading Post profiles (p154-157) and the one worked fighter profile
+   DATA — Trading Post profiles (p154-161) and the one worked fighter profile
    printed in the core rules (p50). Picking one of these only fills the
    dropdowns in; every field stays editable afterwards.
    ========================================================================== */
@@ -565,7 +565,7 @@ const Data = (function () {
   'use strict';
 
   /* Traits are kept as the book prints them and parsed into engine flags, so
-     the table below can be checked against p154-157 line by line. */
+     the table below can be checked against p154-161 line by line. */
   function parseTraits(str) {
     const t = {
       rapidFire: 0, toxin: 0, rending: 0, shred: 0, breaching: 0, shock: 0, blaze: 0,
@@ -603,6 +603,36 @@ const Data = (function () {
     return t;
   }
 
+  /* Combi-weapons (Trading Post). One price buys both profiles, and the
+     bolt half of every combi carries Ammo (4+), not the boltgun's Ammo (3+).
+     [weapon, category, credits, trade points, [primary], [secondary]], each
+     component as [name, short range, long range, Str, AP, Lethality, traits]. */
+  const BOLT_PISTOL_HALF = ['bolt pistol', '6"', '12"', 4, -1, 2, 'Ammo (4+), Combi, Light, Rapid Fire (1)'];
+  const BOLTER_HALF = ['bolter', '12"', '24"', 4, -1, 2, 'Ammo (4+), Combi, Rapid Fire (1)'];
+  const COMBIS = [
+    ['Bolt pistol/hand flamer', 'Combi-pistols', 70, 2, BOLT_PISTOL_HALF,
+      ['hand flamer', 'T', '-', 3, 0, 1, 'Ammo (6+), Blaze (5+), Combi, Light, Template, Unstable']],
+    ['Bolt pistol/needle pistol', 'Combi-pistols', 55, 2, BOLT_PISTOL_HALF,
+      ['needle pistol', '4"', '9"', null, 0, 1, 'Ammo (3+), Combi, Light, Toxin (3+)']],
+    ['Bolt pistol/plasma gun', 'Combi-pistols', 110, 3, BOLT_PISTOL_HALF,
+      ['plasma gun', '12"', '24"', 5, -2, 2, 'Ammo (6+), Combi, Damage (2), Limited, Rapid Fire (1), Unstable']],
+    ['Bolt pistol/plasma pistol', 'Combi-pistols', 95, 3, BOLT_PISTOL_HALF,
+      ['plasma pistol', '6"', '12"', 5, -2, 2, 'Ammo (6+), Combi, Damage (2), Light, Limited, Unstable']],
+    ['Bolter/flamer', 'Combi-weapons', 100, 2, BOLTER_HALF,
+      ['flamer', 'T', '-', 4, -1, 1, 'Ammo (6+), Blaze (5+), Combi, Template, Unstable']],
+    ['Bolter/grenade launcher', 'Combi-weapons', 75, 2, BOLTER_HALF,
+      ['grenade launcher', '6"', '24"', 3, 0, 1, 'Ammo (5+), Blast (3"), Combi, Knockback (5+)']],
+    ['Bolter/meltagun', 'Combi-weapons', 170, 4, BOLTER_HALF,
+      ['meltagun', '6"', '12"', 8, -4, 3, 'Ammo (6+), Combi, Damage (3), Unstable']],
+    ['Bolter/plasma gun', 'Combi-weapons', 115, 3, BOLTER_HALF,
+      ['plasma gun', '12"', '24"', 5, -2, 2, 'Ammo (6+), Combi, Damage (2), Limited, Rapid Fire (1), Unstable']]
+  ];
+  const combiName = (c, half) => c[0] + ' - ' + half[0];
+  const COMBI_ROWS = [];
+  for (const c of COMBIS) {
+    for (const half of [c[4], c[5]]) COMBI_ROWS.push([combiName(c, half), c[1]].concat(half.slice(1)));
+  }
+
   /* [name, category, short range, long range, Str, AP, Lethality, traits]
      Str: a number, 'S'/'S+1'/'S+2'/'S+3' for the wielder's Strength, or null.
      Lethality: null where the book prints '-' and traits resolve the hit. */
@@ -616,6 +646,8 @@ const Data = (function () {
     ['Bolt pistol',          'Bolt',        '6"', '12"',  4, -1, 2, 'Ammo (3+), Light, Rapid Fire (1)'],
     ['Heavy bolter',         'Bolt',        '18"','36"',  5, -2, 2, 'Ammo (3+), Heavy, Rapid Fire (2)'],
     ['Warpstorm bolter',     'Bolt',        '12"','24"',  4, -1, 2, 'Ammo (6+), Cursed, Rapid Fire (1), Scarce (4+)'],
+    ...COMBI_ROWS,
+    ['Seismic cannon',       'Esoteric',    '12"','24"',  4, -1, 2, 'Breaching (5+), Concussive (6+), Heavy, Knockback (6+), Rapid Fire (1)'],
     ['Flamer',               'Flamer',      'T',  '-',    4, -1, 1, 'Ammo (6+), Blaze (5+), Template'],
     ['Hand flamer',          'Flamer',      'T',  '-',    3,  0, 1, 'Ammo (6+), Blaze (5+), Light, Template'],
     ['Heavy flamer',         'Flamer',      'T',  '-',    5, -2, 1, 'Ammo (6+), Blaze (5+), Template'],
@@ -625,6 +657,7 @@ const Data = (function () {
     ['Grenade launcher - krak',          'Grenade launcher', '6"', '24"', 6, -2, 1, 'Ammo (4+)'],
     ['Grenade launcher - photon flash',  'Grenade launcher', '6"', '24"', null, 0, null, 'Ammo (5+), Blast (3"), Flash'],
     ['Grenade launcher - smoke',         'Grenade launcher', '6"', '24"', null, 0, null, 'Ammo (4+), Blast (3"), Smoke'],
+    ['Lascannon',            'Las',         '24"','48"', 10, -3, 3, 'Ammo (5+), Damage (2), Heavy'],
     ['Lasgun',               'Las',         '16"','24"',  3,  0, 1, ''],
     ['Laspistol',            'Las',         '8"', '12"',  3,  0, 1, 'Light'],
     ['Long las',             'Las',         '18"','36"',  4,  0, 1, ''],
@@ -765,13 +798,31 @@ const Data = (function () {
        Goliath ones differ, at T4. Corrected from those rather than guessed. */
     { name: 'Prospect / Juve', ws: 5, bs: 5, S: 3, T: 3, W: 1, I: 4, A: 1, sv: 6 },
     { name: 'Brute', ws: 4, bs: 5, S: 5, T: 4, W: 4, I: 4, A: 2, sv: 4 }
-  ];
+  ].concat([
+    /* Gang Additions: fighters any gang may add (Gangs of the Underhive p122-128,
+       Gangs of the Outlands p126-128). Real profiles, so they replace guesswork
+       for a brute, hanger-on or pet target. Their credit costs were not in the
+       source this was taken from, so they carry none.
+       [name, WS, BS, S, T, W, I, A, Sv] */
+    ['Ambot (Brute)', 3, 5, 5, 5, 3, 2, 2, 4],
+    ['Jotunn Servitor Ogryn (Brute)', 4, 5, 5, 5, 3, 3, 2, 5],
+    ['Rogue Doc (Hanger-on)', 5, 5, 2, 3, 1, 3, 1, 6],
+    ['Ammo-Jack (Hanger-on)', 4, 3, 3, 3, 1, 2, 1, 5],
+    ['Dome Runner (Hanger-on)', 5, 5, 3, 3, 1, 4, 1, 6],
+    ['Slopper (Hanger-on)', 4, 4, 3, 3, 1, 4, 1, 6],
+    ['Hive Watcher (Hanger-on)', 5, 5, 3, 3, 1, 4, 1, 6],
+    ['Giant Rat (Pet)', 4, 5, 3, 3, 1, 4, 1, 6],
+    ['Millisaur (Pet)', 4, 5, 3, 3, 2, 3, 2, 5],
+    ['Ripperjack (Pet)', 4, 6, 3, 3, 2, 4, 2, 6]
+  ].map(r => ({ name: r[0], group: 'Gang additions (any gang)',
+                ws: r[1], bs: r[2], S: r[3], T: r[4], W: r[5], I: r[6], A: r[7], sv: r[8] })));
 
-  /* Trading Post prices (p154-157). The Trading Post is the authority here;
+  /* Trading Post prices (p154-161). The Trading Post is the authority here;
      gang equipment lists price some of the same weapons differently.
      The hand weapon has no entry — every fighter counts as carrying one. */
   const COSTS = {
     'Autogun': 20, 'Autopistol': 10, 'Heavy stubber': 70, 'Long rifle': 55, 'Stub gun': 5,
+    'Seismic cannon': 65, 'Lascannon': 200,
     'Boltgun': 55, 'Bolt pistol': 45, 'Heavy bolter': 100, 'Warpstorm bolter': 65,
     'Flamer': 70, 'Hand flamer': 45, 'Heavy flamer': 95,
     'Grav gun': 50, 'Grav pistol': 40,
@@ -803,6 +854,7 @@ const Data = (function () {
      alone, so buying from the house list dodges this cost entirely. */
   const TRADE_POINTS = {
     'Autogun': 0, 'Autopistol': 0, 'Heavy stubber': 2, 'Long rifle': 1, 'Stub gun': 0,
+    'Seismic cannon': 2, 'Lascannon': 4,
     'Boltgun': 2, 'Bolt pistol': 1, 'Heavy bolter': 3, 'Warpstorm bolter': 4,
     'Flamer': 1, 'Hand flamer': 1, 'Heavy flamer': 2, 'Grav gun': 4, 'Grav pistol': 3,
     'Lasgun': 0, 'Laspistol': 0, 'Long las': 1, 'Meltagun': 4, 'Multi-melta': 4,
@@ -822,6 +874,9 @@ const Data = (function () {
     'Grenade launcher - frag': 1, 'Grenade launcher - krak': 1,
     'Grenade launcher - photon flash': 1, 'Grenade launcher - smoke': 1
   };
+  for (const c of COMBIS) {
+    for (const half of [c[4], c[5]]) { COSTS[combiName(c, half)] = c[2]; TRADE_POINTS[combiName(c, half)] = c[3]; }
+  }
 
   /* Weapons from the House gang lists that the Trading Post does not sell, with
      the prices those lists give them. Safe to use alongside the Trading Post
@@ -879,10 +934,18 @@ const Data = (function () {
      the credits bought. They are scored but held out of the fit. */
   const MULTI_PROFILE = [
     'Combat shotgun', 'Sawn-off shotgun', 'Shotgun -', 'Grenade launcher'
-  ];
+  ].concat(COMBIS.map(c => c[0] + ' - '));
   const GANG_MULTI = ['Combi-pistol', 'Assault grenade launcher', 'Combi-weapon', 'Shotgun - acid'];
   const isMultiProfile = (name) =>
     MULTI_PROFILE.concat(GANG_MULTI).some(p => name.indexOf(p) === 0);
+
+  /* Scored but kept out of the fit because fitting it would bend the market
+     rates around one weapon. The lascannon is the only Strength 10 weapon and,
+     at 200c, the dearest by 50c. Fitted, it alone doubles the Lethality 3 rate,
+     pushes Blast and Limited to their zero floor and lifts the ranged error from
+     4.7c to 6.0c, so the coefficients would describe it rather than the list. */
+  const OUTLIERS = ['Lascannon'];
+  const isHeldOut = (name) => OUTLIERS.indexOf(name) >= 0;
 
   /* The weapon list to offer, given whether gang lists are allowed and which.
      Off by default so the Trading Post is not swamped by house-only kit. */
@@ -903,9 +966,13 @@ const Data = (function () {
       f => !opts.gang || opts.gang === 'all' || f.gang === opts.gang));
   }
 
-  return { ranged: ranged, melee: meleeUsable, fighters: FIGHTERS,
+  /* Which picker group a fighter sits in. */
+  const fighterGroup = (f) => f.book ? 'From the core rules'
+    : (f.gang || f.group || 'Common fighter types');
+
+  return { ranged: ranged, melee: meleeUsable, fighters: FIGHTERS, fighterGroup: fighterGroup,
            gangFighters: GANG_FIGHTERS, fightersFor: fightersFor, parseTraits: parseTraits,
-           costs: COSTS, isMultiProfile: isMultiProfile,
+           costs: COSTS, isMultiProfile: isMultiProfile, isHeldOut: isHeldOut,
            gangRanged: gangRanged, gangMelee: gangMelee, gangs: GANGS,
            weapons: weapons, priceOf: priceOf, tradePoints: TRADE_POINTS };
 })();
@@ -1167,11 +1234,12 @@ const Pricing = (function () {
   }
 
   /* Build one model from any list of priced profiles. Each needs `creds`, and
-     `multiProfile` set where one price buys more than one profile. Exported so
-     other work can fit a larger set through exactly this code rather than
-     keeping a second copy of it. */
+     `multiProfile` set where one price buys more than one profile. `heldOut`,
+     if set, also keeps a profile out of the fit while still scoring it.
+     Exported so other work can fit a larger set through exactly this code
+     rather than keeping a second copy of it. */
   function model(set, extract) {
-    const fit = set.filter(p => !p.multiProfile);
+    const fit = set.filter(p => !p.multiProfile && !p.heldOut);
     const names = Object.keys(extract(fit[0]));
     const X = fit.map(p => Object.values(extract(p)));
     const y = fit.map(p => p.creds);
@@ -1189,7 +1257,7 @@ const Pricing = (function () {
     };
     const residuals = set.map(p => ({
       name: p.name, cost: p.creds, model: score(p),
-      diff: p.creds - score(p), held: !!p.multiProfile
+      diff: p.creds - score(p), held: !!(p.multiProfile || p.heldOut)
     })).sort((a, b) => a.diff - b.diff);
     /* How many fitted weapons actually carry a feature. A coefficient resting on
        one or two weapons is describing those weapons, not a market price. */
@@ -1264,7 +1332,8 @@ const Pricing = (function () {
   /* Attach the Trading Post price and the multi-profile flag to a profile. */
   function priceUp(p) {
     return Object.assign({}, p, { creds: Data.priceOf(p),
-                                  multiProfile: Data.isMultiProfile(p.name) });
+                                  multiProfile: Data.isMultiProfile(p.name),
+                                  heldOut: Data.isHeldOut(p.name) });
   }
 
   function build(opts) {
@@ -1601,6 +1670,10 @@ if (typeof module !== 'undefined') module.exports = Necromunda;
   const MELEE_STR = [['S', 'S (wielder)'], ['S+1', 'S+1'], ['S+2', 'S+2'], ['S+3', 'S+3'],
                      [0, '- (none)']].concat(range(1, 10).map(n => [n, String(n)]));
   const RANGE_BAND = [[0, 'none'], [1, '+1 (within short range)'], [2, '+2 (within long range)']];
+  /* Weapon accessories that cut the target's cover save bonus by 1 in one
+     range band (Trading Post). A weapon takes one accessory at most. */
+  const ACCESSORY = [['none', 'none'], ['telescopic', 'Telescopic sight'], ['lasProjector', 'Las-projector']];
+  const ACCESSORY_BAND = { telescopic: 2, lasProjector: 1 };
 
   function weaponOpts(list) {
     const cats = [];
@@ -1612,13 +1685,12 @@ if (typeof module !== 'undefined') module.exports = Necromunda;
     return [['', 'Pick a profile...']].concat(cats);
   }
   function fighterOpts(opts) {
-    const list = Data.fightersFor(opts);
-    const groups = [['group', 'From the core rules', list.filter(f => f.book).map(f => [f.name, f.name])],
-                    ['group', 'Common fighter types',
-                     list.filter(f => !f.book && !f.gang).map(f => [f.name, f.name])]];
-    for (const g of Data.gangs) {
-      const of = list.filter(f => f.gang === g);
-      if (of.length) groups.push(['group', g, of.map(f => [f.name, f.name])]);
+    const groups = [];
+    for (const f of Data.fightersFor(opts)) {
+      const label = Data.fighterGroup(f);
+      let g = groups.find(x => x[1] === label);
+      if (!g) { g = ['group', label, []]; groups.push(g); }
+      g[2].push([f.name, f.name]);
     }
     return [['', 'Pick a profile...']].concat(groups);
   }
@@ -1635,7 +1707,7 @@ if (typeof module !== 'undefined') module.exports = Necromunda;
     return (text || '').split(',').map(s => s.trim()).filter(Boolean);
   }
   function unmodelled(text) {
-    return splitTraits(text).filter(t => !MODELLED.some(m => t.indexOf(m) === 0));
+    return splitTraits(text).filter(t => !MODELLED.concat(['Combi']).some(m => t.indexOf(m) === 0));
   }
 
   /* ---- panels ----------------------------------------------------------- */
@@ -1766,13 +1838,18 @@ if (typeof module !== 'undefined') module.exports = Necromunda;
     root.appendChild(group('Attacker',
       field('Ballistic Skill', 'a.skill', BS_SKILL, 4),
       field('Other hit modifiers', 'a.hitMod', MODS, 0,
-        '-1 for a Seriously Injured target is applied for you.')));
+        '-1 for a Seriously Injured target is applied for you.'),
+      field('Weapon accessory', 'a.accessory', ACCESSORY, 'none',
+        'Each cuts the target\u2019s cover bonus by 1: a telescopic sight within long range, ' +
+        'a las-projector within short range.')));
     root.appendChild(weaponFields('w1', false));
     root.appendChild(targetFields(false));
     root.appendChild(assumptionsBlock(
       'The save modifier for short and long range is transcribed from p76 as printed, where it sits under a ' +
-      'heading of "Cover". A +1 save at short range reads oddly, so check it against your book; the free ' +
-      '"other save modifier" is there if your reading differs.'));
+      'heading of "Cover". The Trading Post\u2019s telescopic sight and las-projector word their effect the ' +
+      'same way, as cutting the target\u2019s cover save bonus within Long or Short Range, so a cover bonus in ' +
+      'each band is right. The size of each bonus is still as transcribed; the free "other save modifier" ' +
+      'is there if your reading differs.'));
   }
 
   function buildMelee(root) {
@@ -1829,7 +1906,7 @@ if (typeof module !== 'undefined') module.exports = Necromunda;
     else node.value = String(value);
   }
 
-  /* Fill the dropdowns from a picked weapon profile (p154-157). */
+  /* Fill the dropdowns from a picked weapon profile (p154-161). */
   function applyWeapon(root, prefix, profile, melee) {
     const t = profile.traits;
     setControl(root, prefix + '.str', profile.str === null ? 0 : profile.str);
@@ -1868,11 +1945,17 @@ if (typeof module !== 'undefined') module.exports = Necromunda;
   /* ---- assembling engine input ------------------------------------------ */
 
 
+  /* The cover bonus after any accessory on the firer's weapon has trimmed it. */
+  function coverBonus(st) {
+    const band = Number(st.t.rangeBand) || 0;
+    return band > 0 && ACCESSORY_BAND[st.a.accessory] === band ? band - 1 : band;
+  }
+
   function targetInput(st, melee) {
     const t = st.t;
     let mods = Number(t.saveOther) || 0;
     if (!melee) {
-      mods += Number(t.rangeBand) || 0;
+      mods += coverBonus(st);
       if (t.shield) mods += 1;
     } else {
       if (t.parry) mods += 1;
@@ -1904,7 +1987,7 @@ if (typeof module !== 'undefined') module.exports = Necromunda;
   }
 
   /* The profile line as the Trading Post prints it, so a filled-in form can
-     be checked against p154-157 at a glance. */
+     be checked against p154-161 at a glance. */
   function profileLine(p) {
     const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const bits = [
@@ -2065,10 +2148,19 @@ if (typeof module !== 'undefined') module.exports = Necromunda;
           }
         }
         if (left.length) notes.push('Not part of this calculation: ' + left.join(', ') + '.');
+        if (inPlay.some(p => /\bCombi\b/.test(p.traitText))) notes.push(
+          '<b>Combi:</b> these odds are for this one profile. The rules also let both profiles fire at ' +
+          'the same target at -1 to hit each; that option is not worked out here.');
         if (inPlay.some(p => p.traits.smoke)) notes.push('Smoke: a model hit by it is never wounded and is not Suppressed (p165), so there is nothing to work out.');
         if (inPlay.some(p => p.traits.unstable) && s.a.skill !== 'unstable') notes.push(
           'Unstable: on a natural 1 to hit, the firer takes a hit from this profile instead — 1 in 6 (p165). ' +
           'Pick <b>Unstable</b> in the Ballistic Skill list to work out what that hit does to them.');
+      }
+      if (!melee && s.a.accessory !== 'none' && Number(s.t.rangeBand) > 0) {
+        const band = Number(s.t.rangeBand), left = coverBonus(s);
+        notes.push(left < band
+          ? 'Cover bonus cut from +' + band + ' to ' + (left ? '+' + left : 'nothing') + ' by the weapon accessory.'
+          : 'The weapon accessory only works in the other range band, so cover stays at +' + band + '.');
       }
       if (target.status !== 'active') {
         notes.push(target.status === 'seriously'
@@ -2231,9 +2323,12 @@ if (typeof module !== 'undefined') module.exports = Necromunda;
       'with Ammo, which is held at zero. The Rapid Fire 2 figure rests on two weapons, both ' +
       'Heavy, so it is carrying some of what Heavy would have taken.' }));
     body.appendChild(el('p', { html:
-      'Shotgun ammo types and grenade launcher rounds are left out: one price buys several ' +
-      'profiles, so scoring one of them understates what the credits bought. Trading Post ' +
-      'prices only (p154\u2013157) \u2014 gang equipment lists price some weapons differently.' }));
+      'Shotgun ammo types, grenade launcher rounds and the two halves of each combi-weapon are ' +
+      'left out: one price buys several profiles, so scoring one of them understates what the ' +
+      'credits bought. The lascannon is left out too, though still scored: it is the only ' +
+      'Strength 10 weapon and the dearest by 50c, and fitting it alone doubles the Lethality 3 ' +
+      'rate and pushes Blast and Limited to zero. Trading Post ' +
+      'prices only (p154\u2013161) \u2014 gang equipment lists price some weapons differently.' }));
     root.appendChild(el('details', {}, el('summary', { text: 'How this is worked out, and what it cannot tell you' }), body));
   }
 
@@ -2242,11 +2337,10 @@ if (typeof module !== 'undefined') module.exports = Necromunda;
      for, so the pickers are not swamped by kit most gangs cannot buy. */
   const scope = { includeGang: false, gang: 'all' };
 
-  function repopulate(sel, list, keepValue, groupBy) {
-    const key = groupBy || 'cat';
+  function repopulate(sel, list, keepValue, groupOf) {
     const cats = [];
     for (const p of list) {
-      const g = p[key] || 'Common fighter types';
+      const g = groupOf ? groupOf(p) : p.cat;
       let c = cats.find(x => x.name === g);
       if (!c) { c = { name: g, items: [] }; cats.push(c); }
       c.items.push(p.name);
@@ -2272,7 +2366,7 @@ if (typeof module !== 'undefined') module.exports = Necromunda;
       const fighters = Data.fightersFor(scope);
       for (const b of ['pick.fighter', 'pick.fighter2']) {
         const sel = root.querySelector('[data-bind="' + b + '"]');
-        if (sel) repopulate(sel, fighters, sel.value, 'gang');
+        if (sel) repopulate(sel, fighters, sel.value, Data.fighterGroup);
       }
       root.dispatchEvent(new Event('change'));
     }

@@ -113,6 +113,51 @@ t('cover can be set beside the profile pickers, in step with the Target field', 
   assert.equal(await page.$('#panel-melee .quick'), null);
 });
 
+t('a telescopic sight cuts long-range cover by one, and only in that band', async () => {
+  // BS 4+, Str 4 vs T3, Sv 6+. Cover +1 makes the save 5+: 3/6 x 4/6 x 4/6, then a 6.
+  await setSel('panel-ranged', 't.rangeBand', 1);
+  const shortCover = await odds('panel-ranged');
+  assert.equal(shortCover.ooa, '3.7%');
+
+  await setSel('panel-ranged', 't.rangeBand', 2);
+  await setSel('panel-ranged', 'a.accessory', 'telescopic');
+  assert.deepEqual(await odds('panel-ranged'), shortCover);
+  assert.match(await page.textContent('#panel-ranged [data-notes]'), /cut from \+2 to \+1/);
+
+  // A las-projector works within short range, so it leaves long-range cover alone.
+  await setSel('panel-ranged', 'a.accessory', 'lasProjector');
+  assert.equal((await odds('panel-ranged')).ooa, '2.8%');
+  assert.match(await page.textContent('#panel-ranged [data-notes]'), /other range band/);
+  await setSel('panel-ranged', 't.rangeBand', 1);
+  assert.equal((await odds('panel-ranged')).ooa, '4.6%');   // +1 cut to nothing
+
+  await setSel('panel-ranged', 'a.accessory', 'none');
+  await setSel('panel-ranged', 't.rangeBand', 0);
+  assert.equal((await odds('panel-ranged')).ooa, '4.6%');
+});
+
+t('the Gang Additions are offered as targets, and a combi profile says what is left out', async () => {
+  // Later tests rely on the target as it stands, so put it back afterwards.
+  const keep = ['t.T', 't.W', 't.sv', 't.initiative', 't.strength', 'pick.fighter', 'pick.weapon'];
+  const saved = {};
+  for (const b of keep) saved[b] = await page.inputValue(`#panel-ranged [data-bind="${b}"]`);
+
+  const groups = await page.$$eval('#panel-ranged [data-bind="pick.fighter"] optgroup', gs => gs.map(g => g.label));
+  assert.ok(groups.includes('Gang additions (any gang)'), groups.join(', '));
+  assert.ok(groups.includes('From the core rules'), groups.join(', '));
+  await setSel('panel-ranged', 'pick.fighter', 'Ambot (Brute)');
+  assert.equal(await page.inputValue('#panel-ranged [data-bind="t.T"]'), '5');
+  assert.equal(await page.inputValue('#panel-ranged [data-bind="t.W"]'), '3');
+
+  await setSel('panel-ranged', 'pick.weapon', 'Bolter/meltagun - meltagun');
+  const notes = await page.textContent('#panel-ranged [data-notes]');
+  assert.match(notes, /Combi:/);
+  assert.doesNotMatch(notes, /Not part of this calculation:[^.]*Combi/);
+  assert.match(notes, /Unstable/);
+
+  for (const b of keep) await setSel('panel-ranged', b, saved[b]);
+});
+
 t('picking a weapon fills the fields, which stay editable', async () => {
   await setSel('panel-ranged', 'pick.weapon', 'Boltgun');
   assert.equal(await page.inputValue('#panel-ranged [data-bind="w1.str"]'), '4');
